@@ -1,0 +1,25 @@
+<?php
+header('Content-Type: application/json');
+
+$target_dir = "downloads/";
+if (!file_exists($target_dir)) {
+    mkdir($target_dir, 0777, true);
+}
+
+if(isset($_FILES["file"])) {
+    $extension = pathinfo($_FILES["file"]["name"], PATHINFO_EXTENSION);
+    $new_filename = uniqid("file_") . "." . $extension;
+    $target_file = $target_dir . $new_filename;
+
+    if (move_uploaded_file($_FILES["file"]["tmp_name"], $target_file)) {
+        $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https://" : "http://";
+        $baseUrl = $protocol . $_SERVER['HTTP_HOST'] . "/";
+        $public_url = $baseUrl . "downloads/" . $new_filename;
+        echo json_encode(["status" => "success", "url" => $public_url]);
+    } else {
+        echo json_encode(["status" => "error", "message" => "Failed to move file"]);
+    }
+} else {
+    echo json_encode(["status" => "error", "message" => "No file received"]);
+}
+?>

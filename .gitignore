@@ -1,0 +1,63 @@
+# XShield — Root .gitignore
+# =====================================================================
+
+# ── Android ──────────────────────────────────────────────────────────
+# Never commit real google-services.json files (contain API keys)
+app/google-services.json
+childagent/google-services.json
+
+# Android build outputs & IDE artefacts
+*.apk
+*.aab
+*.dex
+build/
+.gradle/
+local.properties
+*.class
+*.keystore
+*.jks
+*.p12
+release/
+
+# ── PHP Backend ──────────────────────────────────────────────────────
+backend_php/.env
+backend_php/vendor/
+
+# Uploaded files on the server — never committed
+backend_php/uploads/
+backend_php/videos/
+backend_php/thumbnails/
+backend_php/recordings/
+backend_php/previews/
+backend_php/downloads/
+
+# ── Firebase ─────────────────────────────────────────────────────────
+# Real web Firebase configs (contain API keys)
+web/src/firebase/config/web1.json
+web/src/firebase/config/web2.json
+web/src/firebase/config/web3.json
+web/src/firebase/config/web4.json
+
+# Firebase service-account credentials — NEVER commit
+firebase-adminsdk-*.json
+serviceAccountKey.json
+*service_account*.json
+
+# ── Node / Web ───────────────────────────────────────────────────────
+web/node_modules/
+web/dist/
+web/.env
+web/.env.local
+web/.env.production
+
+# ── IDE ──────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.iws
+.DS_Store
+Thumbs.db
+
+# ── Scratch / temp ───────────────────────────────────────────────────
+scratch/
+*.log
