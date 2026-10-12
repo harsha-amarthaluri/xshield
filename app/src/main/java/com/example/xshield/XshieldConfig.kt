@@ -9,5 +9,5 @@ object XshieldConfig {
      * Replace placeholder with your actual production domain or subdomain URL on Hostinger.
      * Example: "https://api.yourdomain.com/"
      */
-    const val HOSTINGER_BASE_URL = "https://YOUR-HOSTINGER-DOMAIN.com/"
+    const val HOSTINGER_BASE_URL = "https://xshield-qzia.onrender.com/"
 }

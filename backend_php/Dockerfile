@@ -1,5 +1,8 @@
 FROM php:8.2-apache
 
+# Install cron and curl
+RUN apt-get update && apt-get install -y cron curl && rm -rf /var/lib/apt/lists/*
+
 # Enable Apache modules: rewrite, headers
 RUN a2enmod rewrite headers
 
@@ -27,6 +30,15 @@ RUN mkdir -p /var/www/html/uploads \
     chown -R www-data:www-data /var/www/html && \
     chmod -R 775 /var/www/html
 
+# Setup 14-minute cron job to run cleanup.php inside Render container
+RUN echo "*/14 * * * * root php /var/www/html/cleanup.php >> /var/log/cron.log 2>&1" > /etc/cron.d/cleanup-cron && \
+    chmod 0644 /etc/cron.d/cleanup-cron && \
+    crontab /etc/cron.d/cleanup-cron && \
+    touch /var/log/cron.log
+
+# Make start script executable
+RUN chmod +x /var/www/html/start.sh
+
 EXPOSE 80
 
-CMD ["apache2-foreground"]
+CMD ["/var/www/html/start.sh"]

@@ -109,30 +109,27 @@ class MonitoringService : LifecycleService() {
     override fun onCreate() {
         super.onCreate()
 
-        db = FirebaseFirestore.getInstance()
-        var secondaryApp: FirebaseApp? = null
-        try {
-            secondaryApp = FirebaseApp.getInstance("secondary")
-        } catch (e: Exception) {
-            secondaryApp = FirebaseApp.getInstance()
+        val defaultApp = if (FirebaseApp.getApps(this).isEmpty()) {
+            FirebaseApp.initializeApp(this) ?: FirebaseApp.getInstance()
+        } else {
+            FirebaseApp.getInstance()
         }
-        secondaryDb = FirebaseFirestore.getInstance(secondaryApp!!)
 
-        var webrtcApp: FirebaseApp? = null
-        try {
-            webrtcApp = FirebaseApp.getInstance("webrtc")
-        } catch (e: Exception) {
-            webrtcApp = FirebaseApp.getInstance()
+        // Ensure named Firebase instances exist (fallback to default project if not separately created)
+        for (appName in listOf("secondary", "webrtc", "media")) {
+            try {
+                FirebaseApp.getInstance(appName)
+            } catch (e: Exception) {
+                try {
+                    FirebaseApp.initializeApp(this, defaultApp.options, appName)
+                } catch (_: Exception) {}
+            }
         }
-        webrtcDb = FirebaseFirestore.getInstance(webrtcApp!!)
 
-        var mediaApp: FirebaseApp? = null
-        try {
-            mediaApp = FirebaseApp.getInstance("media")
-        } catch (e: Exception) {
-            mediaApp = FirebaseApp.getInstance()
-        }
-        mediaDb = FirebaseFirestore.getInstance(mediaApp!!)
+        db = FirebaseFirestore.getInstance(defaultApp)
+        secondaryDb = try { FirebaseFirestore.getInstance(FirebaseApp.getInstance("secondary")) } catch (e: Exception) { db }
+        webrtcDb = try { FirebaseFirestore.getInstance(FirebaseApp.getInstance("webrtc")) } catch (e: Exception) { db }
+        mediaDb = try { FirebaseFirestore.getInstance(FirebaseApp.getInstance("media")) } catch (e: Exception) { db }
 
         rtdb = FirebaseDatabase.getInstance()
         videoRecordingManager = VideoRecordingManager(this, this)

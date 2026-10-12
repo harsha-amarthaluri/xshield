@@ -273,29 +273,21 @@ object XshieldRepository {
 
     fun initialize(context: Context) {
         // Initialize Firebase if not already initialized
-        if (FirebaseApp.getApps(context).isEmpty()) {
-            FirebaseApp.initializeApp(context)
+        val defaultApp = if (FirebaseApp.getApps(context).isEmpty()) {
+            FirebaseApp.initializeApp(context) ?: FirebaseApp.getInstance()
+        } else {
+            FirebaseApp.getInstance()
         }
         
-        var secondaryApp: FirebaseApp? = null
-        try {
-            secondaryApp = FirebaseApp.getInstance("secondary")
-        } catch (e: Exception) {
-            secondaryApp = FirebaseApp.getInstance()
-        }
-
-        var webrtcApp: FirebaseApp? = null
-        try {
-            webrtcApp = FirebaseApp.getInstance("webrtc")
-        } catch (e: Exception) {
-            webrtcApp = FirebaseApp.getInstance()
-        }
-
-        var mediaApp: FirebaseApp? = null
-        try {
-            mediaApp = FirebaseApp.getInstance("media")
-        } catch (e: Exception) {
-            mediaApp = FirebaseApp.getInstance()
+        // Ensure named Firebase instances exist (fallback to default project if not separately created)
+        for (appName in listOf("secondary", "webrtc", "media")) {
+            try {
+                FirebaseApp.getInstance(appName)
+            } catch (e: Exception) {
+                try {
+                    FirebaseApp.initializeApp(context, defaultApp.options, appName)
+                } catch (_: Exception) {}
+            }
         }
         
         appContext = context
